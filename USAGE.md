@@ -111,7 +111,7 @@ Press `Alt-L` for bare/copy mode. AnsiChat temporarily hides the normal UI chrom
 /caps
 /dcc list
 /dcc accept nick
-/dcc send nick /path/to/file
+# Outgoing /dcc send is disabled because its recipient cannot be authenticated.
 /paste status
 /paste cancel
 /paste restore

@@ -141,7 +141,7 @@ dir = "~/.config/ansichat/scripts"
 # Direct connections only; DCC is always disabled on the relay.
 enabled = false
 download_dir = "~/Downloads"
-# For outgoing DCC SEND, set this to the public/LAN IP peers can reach.
+# Reserved settings; outgoing DCC SEND is disabled.
 advertise_ip = "192.0.2.10"
 listen_addr = "0.0.0.0:0"
 

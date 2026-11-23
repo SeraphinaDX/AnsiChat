@@ -549,10 +549,10 @@ Controls Direct Client-to-Client support.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `enabled` | bool | `false` | Enables DCC handling for direct connections; DCC is always disabled on the relay. When false, incoming DCC CTCP offers are not registered and outgoing `/dcc send` is rejected. |
+| `enabled` | bool | `false` | Enables DCC handling for direct connections; DCC is always disabled on the relay. When false, incoming DCC CTCP offers are not registered. Outgoing `/dcc send` is always disabled because its recipient cannot be authenticated. |
 | `download_dir` | string | `"~/Downloads"` | Destination for received DCC SEND files. `~` and `~/...` are expanded. |
-| `listen_addr` | string | `"0.0.0.0:0"` | Local TCP address used for outgoing DCC SEND. Port `0` asks the OS to choose a free port. |
-| `advertise_ip` | string | empty | IP address advertised to the peer for outgoing DCC SEND. |
+| `listen_addr` | string | `"0.0.0.0:0"` | Reserved; outgoing DCC SEND is disabled. |
+| `advertise_ip` | string | empty | Reserved; outgoing DCC SEND is disabled. |
 
 Example:
 
@@ -581,7 +581,7 @@ listen_addr = "192.168.1.50:50000"
 
 ## `advertise_ip`
 
-With the default wildcard listener (`0.0.0.0:0`), outgoing DCC SEND needs `advertise_ip`, because `0.0.0.0` is not an address another client can connect to.
+Outgoing DCC SEND is disabled because its recipient cannot be authenticated.
 
 If `advertise_ip` is empty and `listen_addr` resolves to a specific non-wildcard IP, AnsiChat uses that listener IP.
 

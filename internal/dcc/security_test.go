@@ -2,12 +2,9 @@ package dcc
 
 import (
 	"fmt"
-	"io"
 	"net"
 	"os"
 	"path/filepath"
-	"strconv"
-	"strings"
 	"testing"
 	"time"
 )
@@ -80,44 +77,19 @@ func TestOffersAndTransferConcurrencyAreBounded(t *testing.T) {
 			t.Fatal("slot unavailable")
 		}
 	}
-	if err := m.SendFile("test", "peer", "ignored", func(string) {}); err == nil || !strings.Contains(err.Error(), "too many") {
-		t.Fatalf("transfer cap = %v", err)
+	if m.acquire() {
+		t.Fatal("transfer cap ignored")
 	}
 	for i := 0; i < 4; i++ {
 		m.release()
 	}
 }
 
-func TestSendUsesFileOpenedBeforeOffer(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "send")
-	if err := os.WriteFile(path, []byte("original"), 0600); err != nil {
-		t.Fatal(err)
-	}
-	payload := ""
-	m := New(dir, "127.0.0.1:0", "127.0.0.1", nil)
-	if err := m.SendFile("test", "peer", path, func(p string) { payload = p }); err != nil {
-		t.Fatal(err)
-	}
-	// Replace the directory entry while the sender is waiting for its peer.
-	if err := os.Rename(path, path+".old"); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte("secret replacement"), 0600); err != nil {
-		t.Fatal(err)
-	}
-	offer, err := m.ParseOffer("test", "peer", payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	c, err := net.DialTimeout("tcp", net.JoinHostPort(offer.Address, strconv.Itoa(offer.Port)), time.Second)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer c.Close()
-	_ = c.SetDeadline(time.Now().Add(time.Second))
-	data, err := io.ReadAll(c)
-	if err != nil || string(data) != "original" {
-		t.Fatalf("sent %q, error %v", data, err)
+func TestSendFileDisabled(t *testing.T) {
+	m := New(t.TempDir(), "127.0.0.1:0", "127.0.0.1", nil)
+	offered := false
+	err := m.SendFile("test", "peer", "secret", func(string) { offered = true })
+	if err == nil || offered {
+		t.Fatalf("outgoing DCC SEND: error = %v, offered = %v", err, offered)
 	}
 }

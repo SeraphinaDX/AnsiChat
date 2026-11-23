@@ -1,4 +1,4 @@
-# AnsiChat GUI 0.2.39
+# AnsiChat GUI 0.2.40
 
 Formerly Copperline GUI. The installed name and executable are now AnsiChat and
 `ansichat-gui`. The technical app ID stays `ca.cerberusgames.copperline` so that

@@ -2,6 +2,6 @@
 package version
 
 const (
-	Current = "0.2.39"
-	Build   = 39
+	Current = "0.2.40"
+	Build   = 40
 )

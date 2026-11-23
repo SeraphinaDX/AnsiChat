@@ -13,6 +13,10 @@ if you have an existing installation.
 
 ![AnsiChat terminal interface](screenshots/screenshot2.avif)
 
+## Fixed in 0.2.40
+
+Outgoing DCC file sends are disabled because standard DCC connections cannot authenticate the recipient, allowing another host to receive the file. Incoming DCC transfers remain available.
+
 ## Fixed in 0.2.39
 
 Relay DCC is disabled to prevent server-file disclosure and connections to peer-selected destinations. Relay `/quick` is disabled unless the operator sets `relay.allow_quick = true`; configured IRC servers remain available. SSH connections and incoming requests are bounded, authorized-key options fail closed, and removed keys disconnect within five seconds. Direct DCC transfers have size, concurrency, and time limits.

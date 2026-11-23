@@ -190,73 +190,10 @@ func (m *Manager) AcceptChat(server, peer string, onLine func(string)) error {
 	return nil
 }
 
+// SendFile is disabled because standard DCC SEND cannot authenticate the
+// connecting peer. Sending to the first connection can disclose local files.
 func (m *Manager) SendFile(server, peer, path string, sendCTCP func(payload string)) error {
-	if !m.acquire() {
-		return errors.New("too many active DCC transfers")
-	}
-	started := false
-	defer func() {
-		if !started {
-			m.release()
-		}
-	}()
-	f, err := os.Open(path)
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if !started {
-			f.Close()
-		}
-	}()
-	st, err := f.Stat()
-	if err != nil {
-		return err
-	}
-	if !st.Mode().IsRegular() || st.Size() > maxFileBytes {
-		return errors.New("DCC SEND requires a regular file no larger than 1 GiB")
-	}
-	ln, err := net.Listen("tcp", m.listenAddr)
-	if err != nil {
-		return err
-	}
-	tcpAddr, ok := ln.Addr().(*net.TCPAddr)
-	if !ok {
-		ln.Close()
-		return errors.New("DCC listener is not TCP")
-	}
-	advertise, err := m.addressForAdvertisement(tcpAddr)
-	if err != nil {
-		ln.Close()
-		return err
-	}
-	name := filepath.Base(path)
-	payload := fmt.Sprintf("SEND %q %s %d %d", name, advertise, tcpAddr.Port, st.Size())
-	sendCTCP(payload)
-	m.say(server, peer, fmt.Sprintf("offered %s (%d bytes)", name, st.Size()))
-	started = true
-	go func() {
-		defer m.release()
-		defer f.Close()
-		defer ln.Close()
-		if tl, ok := ln.(*net.TCPListener); ok {
-			_ = tl.SetDeadline(time.Now().Add(2 * time.Minute))
-		}
-		conn, err := ln.Accept()
-		if err != nil {
-			m.say(server, peer, "SEND accept failed: "+err.Error())
-			return
-		}
-		defer conn.Close()
-		_ = conn.SetDeadline(time.Now().Add(transferTimeout))
-		n, err := io.CopyN(conn, f, st.Size())
-		if err != nil {
-			m.say(server, peer, fmt.Sprintf("SEND failed after %d bytes: %v", n, err))
-			return
-		}
-		m.say(server, peer, fmt.Sprintf("SEND complete: %s (%d bytes)", name, n))
-	}()
-	return nil
+	return errors.New("outgoing DCC SEND is disabled: connections cannot be authenticated")
 }
 
 func (m *Manager) receiveFile(o Offer) {

@@ -118,7 +118,7 @@ See [`SCRIPTING.md`](SCRIPTING.md) for the complete scripting API and [`scripts/
 
 AnsiChat also includes features that are often missing from smaller terminal IRC clients:
 
-- active DCC SEND;
+- incoming active DCC SEND;
 - incoming DCC CHAT;
 - asynchronous Gotify notifications for mentions and private messages;
 - per-network/per-buffer persistent logs;
@@ -175,9 +175,9 @@ DCC is available only for direct IRC connections; relay clients cannot send or a
 
 Traditional DCC establishes a direct TCP connection between IRC users. It is not protected by the TLS connection to the IRC server and can reveal IP addresses.
 
-For outgoing DCC SEND, configure `dcc.advertise_ip` to an address the other user can reach. NAT/router port forwarding may be necessary. Incoming filenames are reduced to their basename, downloads use exclusive file creation, and existing files are not overwritten.
+Outgoing DCC SEND is disabled because the connecting recipient cannot be authenticated. Incoming filenames are reduced to their basename, downloads use exclusive file creation, and existing files are not overwritten.
 
-AnsiChat currently implements normal active DCC SEND and incoming DCC CHAT. Passive/reverse DCC SEND (`port 0`) and DCC RESUME are possible future additions.
+AnsiChat currently supports receiving active DCC SEND and incoming DCC CHAT. Passive/reverse DCC SEND (`port 0`) and DCC RESUME are possible future additions.
 
 ## Mention highlighting
 
