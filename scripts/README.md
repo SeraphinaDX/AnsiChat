@@ -28,6 +28,8 @@ Use `/lua list` to see which files loaded successfully.
 ## Included examples
 
 - `hello.lua` — adds `/hello`; demonstrates a local custom command and `ansichat.print`.
+- `modkick.lua` — adds autokick for certain words. Edit the words inside before using.
+- `tarot.lua` — adds a cute text based tarot reader supporting single and three card draws `!tarot 1`, `!tarot 3`.
 - `wave.lua` — adds `/wave`; demonstrates sending a message to the active channel/query.
 - `mentions.lua` — adds `/mentioncount`; demonstrates message/action hooks and session state.
 - `away.lua` — adds `/brb [reason]` and `/back`; demonstrates `ansichat.raw`.
