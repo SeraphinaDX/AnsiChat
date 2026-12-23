@@ -149,8 +149,7 @@ func (t *transcriptList) visiblePhysicalLines() ([]transcriptPhysicalLine, bool,
 	reversed := make([]transcriptPhysicalLine, 0, height)
 	hasOlder := false
 	nextCache := make(map[transcriptWrapKey][]transcriptPhysicalLine)
-
-	for row := selected; row >= 0 && len(reversed) < height; row-- {
+	wrap := func(row int) []transcriptPhysicalLine {
 		key := transcriptWrapKey{text: t.Rows[row], width: width, wrap: t.WrapText, selected: row == t.SelectedRow, unread: t.unread && row == t.unreadBefore, style: t.TextStyle, selectedStyle: t.SelectedStyle}
 		if row >= t.searchMinRow {
 			key.query = t.searchQuery
@@ -164,6 +163,11 @@ func (t *transcriptList) visiblePhysicalLines() ([]transcriptPhysicalLine, bool,
 			}
 		}
 		nextCache[key] = wrapped
+		return wrapped
+	}
+
+	for row := selected; row >= 0 && len(reversed) < height; row-- {
+		wrapped := wrap(row)
 		for i := len(wrapped) - 1; i >= 0 && len(reversed) < height; i-- {
 			line := wrapped[i]
 			line.logicalRow = row
@@ -177,13 +181,28 @@ func (t *transcriptList) visiblePhysicalLines() ([]transcriptPhysicalLine, bool,
 		}
 	}
 
-	t.wrappedRows = nextCache
 	lines := make([]transcriptPhysicalLine, len(reversed))
 	for i := range reversed {
 		lines[len(reversed)-1-i] = reversed[i]
 	}
 
-	hasNewer := selected < len(t.Rows)-1
+	// At the top of history the rows up to SelectedRow may not fill the pane.
+	// Fill the remaining lines with the rows that follow.
+	last, cut := selected, false
+	for row := selected + 1; row < len(t.Rows) && len(lines) < height; row++ {
+		for _, line := range wrap(row) {
+			if len(lines) == height {
+				cut = true
+				break
+			}
+			line.logicalRow = row
+			lines = append(lines, line)
+		}
+		last = row
+	}
+
+	t.wrappedRows = nextCache
+	hasNewer := cut || last < len(t.Rows)-1
 	return lines, hasOlder, hasNewer
 }
 
@@ -270,13 +289,31 @@ func (t *transcriptList) ScrollAmount(amount int) {
 		return
 	}
 	selected := t.SelectedRow + amount
-	if selected < 0 {
-		selected = 0
+	if top := t.topRow(); selected < top {
+		selected = top
 	}
 	if selected >= len(t.Rows) {
 		selected = len(t.Rows) - 1
 	}
 	t.SelectedRow = selected
+}
+
+// topRow is the lowest SelectedRow that scrolling may reach: the last row of
+// the first screenful. Before the first layout, or when the first row alone is
+// taller than the pane, it is 0.
+func (t *transcriptList) topRow() int {
+	height, width := t.Inner.Dy(), t.Inner.Dx()
+	if height <= 0 || width <= 0 {
+		return 0
+	}
+	used := 0
+	for row := range t.Rows {
+		used += len(t.wrapLogicalRow(row, width))
+		if used > height {
+			return max(row-1, 0)
+		}
+	}
+	return max(len(t.Rows)-1, 0)
 }
 
 func (t *transcriptList) ScrollPageUp() {

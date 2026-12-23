@@ -240,6 +240,7 @@ func (a *App) handleKey(e ui.Event) {
 	case matches(keys.TranscriptPageUp):
 		a.follow = false
 		a.transcript.ScrollPageUp()
+		a.resumeFollowAtBottom()
 		return
 	case matches(keys.TranscriptPageDown):
 		a.transcript.ScrollPageDown()
@@ -248,6 +249,7 @@ func (a *App) handleKey(e ui.Event) {
 	case matches(keys.TranscriptLineUp):
 		a.follow = false
 		a.transcript.ScrollUp()
+		a.resumeFollowAtBottom()
 		return
 	case matches(keys.TranscriptLineDown):
 		a.transcript.ScrollDown()

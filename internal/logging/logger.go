@@ -66,6 +66,11 @@ func (l *Logger) beginBufferLocked(server, target string) error {
 	return nil
 }
 
+// Line returns m as Write stores it, without the trailing newline.
+func (l *Logger) Line(m model.Message) string {
+	return model.FormatMessage(m, l.timestamp)
+}
+
 func (l *Logger) Write(m model.Message) error {
 	if !l.enabled {
 		return nil

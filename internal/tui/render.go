@@ -287,6 +287,7 @@ func (a *App) rebuildCurrent() {
 				a.transcript.Rows = nil
 			}
 			for _, msg := range window.Messages {
+				a.dropBacklogCopy(msg)
 				a.transcript.Rows = append(a.transcript.Rows, a.theme.formatMessage(msg, a.cfg.General.Timestamp))
 			}
 			a.transcriptTotal = window.Total
@@ -490,6 +491,27 @@ func (a *App) loadConversationLogBacklog(b *model.BufferInfo) bool {
 	a.transcriptStart = 0
 	a.transcriptTotal = 0
 	return true
+}
+
+// dropBacklogCopy removes the dimmed log line for a message that is about to be
+// shown as a session message, such as one replayed by a relay or the server.
+func (a *App) dropBacklogCopy(msg model.Message) {
+	n := min(a.transcriptBacklogRows, len(a.transcript.Rows))
+	if n == 0 {
+		return
+	}
+	copyRow := a.theme.formatLogBacklog(a.logger.Line(msg))
+	for i := 0; i < n; i++ {
+		if a.transcript.Rows[i] != copyRow {
+			continue
+		}
+		a.transcript.Rows = append(a.transcript.Rows[:i:i], a.transcript.Rows[i+1:]...)
+		a.transcriptBacklogRows--
+		if !a.follow && a.transcript.SelectedRow > i {
+			a.transcript.SelectedRow--
+		}
+		return
+	}
 }
 
 // Use the same panel geometry for drawing and mouse hit testing.

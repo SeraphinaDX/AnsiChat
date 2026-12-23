@@ -23,6 +23,7 @@ func (a *App) handleMouse(e ui.Event) {
 		if m.X >= left {
 			a.follow = false
 			a.transcript.ScrollAmount(-3)
+			a.resumeFollowAtBottom()
 		}
 	case "<MouseWheelDown>":
 		if a.mouseOverUsers(m.X, m.Y) {
