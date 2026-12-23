@@ -13,6 +13,10 @@ if you have an existing installation.
 
 ![AnsiChat terminal interface](screenshots/screenshot2.avif)
 
+## Fixed in 0.2.41
+
+Scrolling to the top of a conversation now stops with the oldest message at the top of a full pane. Log backlog lines are no longer shown twice when the same message is also received in the current session.
+
 ## Fixed in 0.2.39
 
 Relay DCC is disabled to prevent server-file disclosure and connections to peer-selected destinations. Relay `/quick` is disabled unless the operator sets `relay.allow_quick = true`; configured IRC servers remain available. SSH connections and incoming requests are bounded, authorized-key options fail closed, and removed keys disconnect within five seconds. Direct DCC transfers have size, concurrency, and time limits.
